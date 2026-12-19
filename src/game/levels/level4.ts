@@ -1,0 +1,185 @@
+import type { LevelDef } from '../types';
+
+export const level4: LevelDef = {
+  index: 3,
+  slug: 'symphony',
+  title: '形态交响',
+  subtitle: '拖走可移动转换区绕过重置带，钻过双重夹缝',
+  url: 'odyssey.dev/04-symphony',
+  hint: '用小手抓起可移动的 text 区域越过灰色重置带，松手即变身并钻过 12px / 10px 双窄隙',
+  parTimeSec: 26,
+  featuredForms: ['pointer', 'text'],
+  spawn: { x: 70, y: 86 },
+  goal: {
+    id: 'g4',
+    x: 688,
+    y: 438,
+    w: 120,
+    h: 50,
+    label: '通关按钮',
+  },
+  walls: [
+    // Barrier 1 (y: 170..234): Slit 1 at x: 660..672 (12px)
+    {
+      id: 'w4_b1l',
+      x: 0,
+      y: 170,
+      w: 660,
+      h: 64,
+      variant: 'typo',
+      label: 'FLEX',
+      align: 'right',
+    },
+    {
+      id: 'w4_b1r',
+      x: 672,
+      y: 170,
+      w: 168,
+      h: 64,
+      variant: 'typo',
+      label: 'BOX',
+      align: 'left',
+    },
+    // Barrier 2 (y: 346..406): Slit 2 at x: 132..142 (10px precision slit!)
+    {
+      id: 'w4_b2l',
+      x: 0,
+      y: 346,
+      w: 132,
+      h: 60,
+      variant: 'typo',
+      label: 'UI',
+      align: 'right',
+    },
+    {
+      id: 'w4_b2r',
+      x: 142,
+      y: 346,
+      w: 698,
+      h: 60,
+      variant: 'typo',
+      label: 'GRID',
+      sublabel: 'gap: 10px',
+      align: 'left',
+    },
+  ],
+  hazards: [
+    // Middle tier vertical patrol alert
+    {
+      id: 'h4_pat',
+      x: 522,
+      y: 272,
+      w: 68,
+      h: 36,
+      variant: 'alert',
+      label: '弹窗',
+      patrol: { axis: 'y', range: 26, speed: 1.9, phase: 0 },
+    },
+    // Bottom tier centered alert (generous 40px+ gap above and below)
+    {
+      id: 'h4_bot',
+      x: 400,
+      y: 448,
+      w: 96,
+      h: 28,
+      variant: 'alert',
+      label: '404 错误',
+    },
+  ],
+  lasers: [
+    // Middle tier vertical laser at x = 216
+    {
+      id: 'l4_mid',
+      x: 198,
+      y: 212,
+      w: 36,
+      h: 22,
+      dir: 'down',
+      maxLength: 118,
+    },
+  ],
+  morphZones: [
+    // Tier 1: pointer zone
+    {
+      id: 'mz4_p1',
+      form: 'pointer',
+      x: 132,
+      y: 42,
+      w: 132,
+      h: 82,
+      caption: '拖拽时锁定形态',
+    },
+    // Tier 1: full-height default reset strip blocking naive walking
+    {
+      id: 'mz4_reset',
+      form: 'default',
+      x: 486,
+      y: 0,
+      w: 58,
+      h: 170,
+      caption: '重置',
+    },
+    // Tier 2: pointer zone
+    {
+      id: 'mz4_p2',
+      form: 'pointer',
+      x: 382,
+      y: 252,
+      w: 112,
+      h: 74,
+    },
+    // Tier 2: text zone safely past the laser
+    {
+      id: 'mz4_t2',
+      form: 'text',
+      x: 18,
+      y: 252,
+      w: 92,
+      h: 74,
+    },
+  ],
+  draggables: [
+    // Draggable cursor: text morph zone!
+    {
+      id: 'd4_zone',
+      kind: 'zone',
+      morphForm: 'text',
+      x: 304,
+      y: 44,
+      w: 136,
+      h: 78,
+      label: 'cursor: text;',
+      sublabel: '抓起我跨过重置带',
+      bounds: { minX: 28, minY: 16, maxX: 812, maxY: 160 },
+      axis: 'both',
+    },
+    // Tier 2 shield for middle laser
+    {
+      id: 'd4_shield',
+      kind: 'shield',
+      x: 258,
+      y: 250,
+      w: 92,
+      h: 32,
+      label: '小挡板',
+      bounds: { minX: 162, minY: 242, maxX: 368, maxY: 336 },
+      axis: 'x',
+      blocksLaser: true,
+      showRail: true,
+    },
+  ],
+  turrets: [],
+  lockSlots: [],
+  checkboxes: [],
+  gates: [],
+  token: {
+    id: 'tok4',
+    x: 48,
+    y: 464,
+    label: 'flex: 1',
+  },
+  guides: [
+    { id: 'gd4_s1', x: 666, y: 152, text: '12px', arrow: 'down' },
+    { id: 'gd4_s2', x: 137, y: 328, text: '10px', arrow: 'down' },
+  ],
+};

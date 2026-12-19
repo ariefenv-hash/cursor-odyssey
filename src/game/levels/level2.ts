@@ -1,0 +1,113 @@
+import type { LevelDef } from '../types';
+
+export const level2: LevelDef = {
+  index: 1,
+  slug: 'slider-shield',
+  title: '拖拽大师',
+  subtitle: '切换小手形态，拖动网页滑块挡住红色激光',
+  url: 'odyssey.dev/02-slider-shield',
+  hint: '变成 cursor: pointer; 后，按住抓取拖动两个 UI 挡板遮住激光束',
+  parTimeSec: 17,
+  featuredForms: ['pointer'],
+  spawn: { x: 80, y: 256 },
+  goal: {
+    id: 'g2',
+    x: 682,
+    y: 234,
+    w: 124,
+    h: 52,
+    label: '通关按钮',
+  },
+  walls: [
+    {
+      id: 'w2_mid',
+      x: 472,
+      y: 206,
+      w: 38,
+      h: 108,
+      variant: 'card',
+      label: '卡片',
+    },
+  ],
+  hazards: [],
+  lasers: [
+    // Laser 1: top down at x = 400
+    {
+      id: 'l2_1',
+      x: 378,
+      y: 0,
+      w: 44,
+      h: 26,
+      dir: 'down',
+      maxLength: 500,
+    },
+    // Laser 2: bottom up at x = 578
+    {
+      id: 'l2_2',
+      x: 556,
+      y: 494,
+      w: 44,
+      h: 26,
+      dir: 'up',
+      maxLength: 500,
+    },
+  ],
+  morphZones: [
+    {
+      id: 'mz2_ptr',
+      form: 'pointer',
+      x: 136,
+      y: 318,
+      w: 152,
+      h: 92,
+      caption: '按住左键 / 抓取键',
+    },
+  ],
+  draggables: [
+    // Free-drag shield for Laser 1
+    {
+      id: 'd2_s1',
+      kind: 'shield',
+      x: 162,
+      y: 120,
+      w: 112,
+      h: 38,
+      label: 'UI 挡板',
+      sublabel: '自由拖拽',
+      bounds: { minX: 40, minY: 46, maxX: 458, maxY: 460 },
+      axis: 'both',
+      blocksLaser: true,
+      blocksBullets: true,
+    },
+    // Horizontal slider shield on a visible rail for Laser 2
+    {
+      id: 'd2_s2',
+      kind: 'shield',
+      x: 422,
+      y: 388,
+      w: 112,
+      h: 36,
+      label: '防抖滑块',
+      sublabel: '左右滑动',
+      bounds: { minX: 420, minY: 388, maxX: 652, maxY: 424 },
+      axis: 'x',
+      blocksLaser: true,
+      blocksBullets: true,
+      showRail: true,
+    },
+  ],
+  turrets: [],
+  lockSlots: [],
+  checkboxes: [],
+  gates: [],
+  token: {
+    id: 'tok2',
+    x: 491,
+    y: 96,
+    label: 'z-index',
+  },
+  guides: [
+    { id: 'gd2_1', x: 318, y: 139, text: '拖到这里挡光', arrow: 'right' },
+    { id: 'gd2_2', x: 578, y: 364, text: '滑过去挡住', arrow: 'down' },
+  ],
+};
