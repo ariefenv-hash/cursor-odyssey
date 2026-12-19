@@ -15,6 +15,8 @@ interface A14CursorSvgProps {
  *   core/res/res/drawable/pointer_arrow_icon.xml   android:hotSpotX=4.5dp hotSpotY=3.5dp
  *     （Android 13.0.0_r1 同文件为 5dp/5dp，热点迁移印证箭头形状改版）
  *   core/res/res/drawable-mdpi/pointer_arrow.png      sha256 ec3e0591…  圆角无尾黑三角 + 白边 + 灰柔光
+ *     （24×24 逐行像素：黑主体 bbox (4,4)–(16,18)，白边/柔光 (2,2)–(17,20)，
+ *       顶点 (4.5,3.5) = hotSpot；第 2 轮据此修正初版横向楔形偏差）
  *   core/res/res/drawable-mdpi/pointer_text.png       sha256 08200080…  纯黑 I 竖线
  *   core/res/res/drawable-mdpi/pointer_hand.png       sha256 fa579d7b…  白底黑边指向手
  *   core/res/res/drawable-mdpi/pointer_nodrop.png     sha256 aeef0fee…  白手 + 红禁止圈
@@ -38,11 +40,12 @@ export function CursorSvgA14({
     'aria-hidden': true,
     className,
   };
-  // 右下灰色柔光（AOSP 位图带 1–2px 阴影层），统一放在主体之下
+  // 右下浅灰柔光（位图含 (223,223,223,255) 灰层与半透明灰），统一放在主体之下
   const glow = (d: string) => (
-    <path d={d} fill="#0f172a" opacity="0.18" transform="translate(1 1.4)" />
+    <path d={d} fill="#9ca3af" opacity="0.45" transform="translate(0.8 1.2)" />
   );
-  const whiteEdge = (d: string, w = 2.4) => (
+  // 真源位图白描边只有 1px；过粗会向内吃掉黑色主体，使三角显瘦、外轮廓发胀
+  const whiteEdge = (d: string, w = 1.0) => (
     <path d={d} stroke="#ffffff" strokeWidth={w} strokeLinejoin="round" />
   );
 
@@ -116,13 +119,19 @@ export function CursorSvgA14({
     );
   }
 
-  // default：Android 14 圆角无尾黑三角（hotSpot 4.5dp / 3.5dp 对应左上尖角）
-  const arrow = 'M4.5 3.4C4 3.5 3.8 3.9 3.8 4.5v11c0 .7.4 1.2 1.1 1.5l11.2-4.5c1.4-.6 1.2-2.1-.2-2.5L4.5 3.4Z';
+  // default：Android 14 圆角无尾黑三角
+  // 由 pointer_arrow.png 24×24 逐行像素反推：黑主体 bbox (4,4)–(16,18)，
+  // 白边/柔光 bbox (2,2)–(17,20)；顶点 (4.5,3.5) 恰与 hotSpotX/Y 重合。
+  // 三边方向：上边 (12,9)、下边 (-12.5,6.5)、左边 (0.5,-15.5)，
+  // 三角皆作 r≈1.5 圆角。竖向 15.5 > 横向 12.5，不是横向拉伸的楔形。
+  const arrow =
+    'M5.7 4.4 L15.3 11.6 Q16.5 12.5 15.17 13.19 ' +
+    'L5.33 18.31 Q4 19 4.05 17.5 L4.45 5 Q4.5 3.5 5.7 4.4 Z';
   return (
     <svg {...common}>
       {glow(arrow)}
-      {whiteEdge(arrow, 2.6)}
-      <path d={arrow} fill="#0b1220" stroke="#ffffff" strokeWidth="0.9" strokeLinejoin="round" />
+      {whiteEdge(arrow)}
+      <path d={arrow} fill="#000000" />
     </svg>
   );
 }
