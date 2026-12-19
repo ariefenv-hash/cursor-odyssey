@@ -166,7 +166,13 @@ export function App() {
     setSave((prev) => {
       const next: SaveData = {
         ...prev,
-        prefs: { ...prev.prefs, ...patch },
+        prefs: {
+          ...prev.prefs,
+          ...patch,
+          ...(Object.prototype.hasOwnProperty.call(patch, 'cursorTheme')
+            ? { themeExplicit: true }
+            : {}),
+        },
       };
       sound.setMuted(next.prefs.muted);
       persistSaveData(next);

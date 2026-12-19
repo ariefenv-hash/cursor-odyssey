@@ -5,7 +5,7 @@ const STORAGE_KEY = 'cursor-odyssey-save-v1';
 
 const DEFAULT_PREFS: UserPrefs = {
   muted: false,
-  cursorTheme: 'classic',
+  cursorTheme: 'a14',
   cursorFill: 'black',
   cursorStroke: 'white',
   sensitivity: DEFAULT_SENSITIVITY,
@@ -20,12 +20,19 @@ export function loadSaveData(): SaveData {
       return { records: {}, prefs: { ...DEFAULT_PREFS } };
     }
     const parsed = JSON.parse(raw) as Partial<SaveData>;
+    const prefs: UserPrefs = {
+      ...DEFAULT_PREFS,
+      ...(parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}),
+    };
+    // 老存档在通关/改设置时把当时的默认值 'classic' 固化进了 localStorage。
+    // 没有主动选过样式的人应当直接看到 AOSP 17 官方矢量指针；
+    // 主动进设置选过的人（themeExplicit）保持其选择不变。
+    if (!prefs.themeExplicit && prefs.cursorTheme !== DEFAULT_PREFS.cursorTheme) {
+      prefs.cursorTheme = DEFAULT_PREFS.cursorTheme;
+    }
     return {
       records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {},
-      prefs: {
-        ...DEFAULT_PREFS,
-        ...(parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : {}),
-      },
+      prefs,
     };
   } catch {
     return { records: {}, prefs: { ...DEFAULT_PREFS } };

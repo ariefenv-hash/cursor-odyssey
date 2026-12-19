@@ -193,6 +193,8 @@ export interface LevelRecord {
 export interface UserPrefs {
   muted: boolean;
   cursorTheme: CursorTheme;
+  /** 用户是否在设置里主动选过鼠标样式；缺省表示沿用默认值（可被默认升级） */
+  themeExplicit?: boolean;
   cursorFill: CursorFillPreset;
   cursorStroke: CursorStrokePreset;
   sensitivity: number;
