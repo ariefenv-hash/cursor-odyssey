@@ -9,7 +9,14 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { CURSOR_META } from '../game/constants';
-import type { CursorForm, CursorTheme, InputMode, LevelDef } from '../game/types';
+import type {
+  CursorFillPreset,
+  CursorForm,
+  CursorStrokePreset,
+  CursorTheme,
+  InputMode,
+  LevelDef,
+} from '../game/types';
 import { CursorSvg } from './CursorSvg';
 
 interface HudBarProps {
@@ -17,6 +24,8 @@ interface HudBarProps {
   levels: LevelDef[];
   activeForm: CursorForm;
   cursorTheme: CursorTheme;
+  cursorFill: CursorFillPreset;
+  cursorStroke: CursorStrokePreset;
   inputMode: InputMode;
   deaths: number;
   muted: boolean;
@@ -36,6 +45,8 @@ export function HudBar({
   levels,
   activeForm,
   cursorTheme,
+  cursorFill,
+  cursorStroke,
   inputMode,
   deaths,
   muted,
@@ -97,7 +108,13 @@ export function HudBar({
           title={`${formMeta.name}：${formMeta.ability}`}
           className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-slate-800 transition-colors hover:text-blue-700"
         >
-          <CursorSvg form={activeForm} size={18} theme={cursorTheme} />
+          <CursorSvg
+            form={activeForm}
+            size={18}
+            theme={cursorTheme}
+            fillPreset={cursorFill}
+            strokePreset={cursorStroke}
+          />
           <span className="hidden font-semibold sm:inline">{formMeta.name}</span>
           <span className="hidden font-mono text-[11px] text-slate-400 md:inline">
             {activeForm}

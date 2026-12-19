@@ -1,11 +1,21 @@
-import { useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Star, Trophy, X } from 'lucide-react';
 // 实验田组件（drop-in 自包含包，版本由 scripts/verify-dropin-baseline.mjs 锁定）
-import { M3LoadingIndicator, AospExpressiveSlider, buildM3Theme } from '../drop-in';
+import {
+  AospExpressiveSlider,
+  MdcCheckboxAvd,
+  buildM3Theme,
+} from '../drop-in';
 import { CURSOR_META, FORM_ORDER } from '../game/constants';
 import { formatTime } from '../game/storage';
-import type { CursorTheme, LevelClearResult, LevelDef, SaveData, UserPrefs } from '../game/types';
+import type {
+  CursorTheme,
+  LevelClearResult,
+  LevelDef,
+  SaveData,
+  UserPrefs,
+} from '../game/types';
 import { CursorSvg } from './CursorSvg';
+import { A17_FILL_PRESETS, A17_STROKE_PRESETS } from './CursorSvgA14';
 
 interface StarRowProps {
   stars: number;
@@ -351,7 +361,14 @@ export function LevelSelectModal({
                 <div className="mt-2.5 flex w-full items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     {lv.featuredForms.map((f) => (
-                      <CursorSvg key={f} form={f} size={16} theme={save.prefs.cursorTheme} />
+                      <CursorSvg
+                        key={f}
+                        form={f}
+                        size={16}
+                        theme={save.prefs.cursorTheme}
+                        fillPreset={save.prefs.cursorFill}
+                        strokePreset={save.prefs.cursorStroke}
+                      />
                     ))}
                   </div>
                   <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500 tabular-nums">
@@ -380,13 +397,13 @@ export function SettingsPopover({
   onUpdatePrefs,
   onClose,
 }: SettingsPopoverProps) {
-  // 实验田组件实装：M3 Expressive 加载指示器 + 可变滑块（纯前端、零新增依赖）
-  const [indicatorSize, setIndicatorSize] = useState(34);
+  // 实验田组件实装：M3 Expressive 滑块与复选框（纯前端、零新增依赖）
+  // 加载形变指示器不在这里常驻示范，只在进场初始化时由 SceneLoadingOverlay 短暂露出
   const theme = buildM3Theme('#1a73e8', 'tonal_spot', false);
   return (
     <div
       data-ui-control="true"
-      className="modal-in fixed top-14 right-3 z-50 w-[300px] rounded-[14px] border border-slate-200 bg-white p-4 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.22)] sm:right-5"
+      className="modal-in fixed top-14 right-3 z-50 max-h-[calc(100dvh-72px)] w-[300px] overflow-y-auto rounded-[14px] border border-slate-200 bg-white p-4 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.22)] sm:right-5"
     >
       <div className="flex items-center justify-between">
         <h3 className="text-[14px] font-bold text-slate-900">设置与形态图鉴</h3>
@@ -417,77 +434,116 @@ export function SettingsPopover({
           onChange={(v) => onUpdatePrefs({ sensitivity: v })}
         />
 
-        {/* 鼠标指针主题：原有 5 形态矢量套 + Android 14+ 系统指针主题 */}
+        {/* 鼠标指针主题：原有 5 形态矢量套 + AOSP 17 官方矢量指针主题 */}
         <div className="flex items-center justify-between">
           <span className="font-medium text-slate-700">鼠标样式</span>
-          <div className="flex items-center gap-1" role="group" aria-label="鼠标指针主题">
+          <div className="flex items-center gap-1 rounded-full bg-slate-100 p-0.5" role="group" aria-label="鼠标指针主题">
             {(['classic', 'a14'] as CursorTheme[]).map((id) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={prefs.cursorTheme === id}
-                title={id === 'classic' ? '原有五形态矢量光标' : 'Android 14+ 系统指针主题（圆角无尾箭头 / 白边黑身 / 灰柔光）'}
+                title={
+                  id === 'classic'
+                    ? '原有五形态矢量光标'
+                    : 'AOSP 17 官方矢量指针（android-17.0.0_r2 原生 pathData）'
+                }
                 onClick={() => onUpdatePrefs({ cursorTheme: id })}
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   prefs.cursorTheme === id
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {id === 'classic' ? '经典' : 'A14+'}
+                {id === 'classic' ? '经典' : 'AOSP 17'}
               </button>
             ))}
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between">
-          <span className="font-medium text-slate-700">显示最佳幽灵光标</span>
-          <input
-            type="checkbox"
-            checked={prefs.showGhost}
-            onChange={(e) => onUpdatePrefs({ showGhost: e.target.checked })}
-            className="h-4 w-4 accent-slate-900"
-          />
-        </label>
-
-        <label className="flex cursor-pointer items-center justify-between">
-          <span className="font-medium text-slate-700">显示碰撞盒辅助线</span>
-          <input
-            type="checkbox"
-            checked={prefs.showHitbox}
-            onChange={(e) => onUpdatePrefs({ showHitbox: e.target.checked })}
-            className="h-4 w-4 accent-slate-900"
-          />
-        </label>
-      </div>
-
-      {/* 实验田组件 · M3 Expressive 加载指示器示范 */}
-      <div className="mt-3 border-t border-slate-200/80 pt-3">
-        <div className="mb-2 text-[11px] font-semibold text-slate-500">实验田组件 · 加载指示器</div>
-        <div className="flex items-center gap-3">
-          <M3LoadingIndicator
-            theme={theme}
-            indicatorSize={indicatorSize}
-            containerSize={48}
-            contained
-            indicatorColors={[theme.primary, theme.tertiary]}
-          />
-          <div className="min-w-0 flex-1">
-            <AospExpressiveSlider
-              label="指示器尺寸"
-              value={indicatorSize}
-              min={16}
-              max={48}
-              step={1}
-              size="xs"
-              compact
-              unit="dp"
-              accentHex="#1a73e8"
-              theme={theme}
-              onChange={setIndicatorSize}
-            />
+        {/* AOSP 17 官方配色与描边预设（PointerIconVectorStyleFill* / Stroke*） */}
+        {prefs.cursorTheme === 'a14' && (
+          <div className="space-y-2 rounded-[10px] bg-slate-50 p-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-slate-600">填充色</span>
+              <div className="flex items-center gap-1.5" role="group" aria-label="AOSP 17 指针填充色">
+                {A17_FILL_PRESETS.map((p) => {
+                  const active = prefs.cursorFill === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-label={p.label}
+                      aria-pressed={active}
+                      title={`${p.label} (${p.swatch})`}
+                      onClick={() => onUpdatePrefs({ cursorFill: p.id })}
+                      className={`h-5 w-5 rounded-full transition-transform ${
+                        active
+                          ? 'scale-110 ring-2 ring-slate-900 ring-offset-1'
+                          : 'ring-1 ring-black/15 hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: p.swatch }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-slate-600">描边</span>
+              <div className="flex items-center gap-1" role="group" aria-label="AOSP 17 指针描边">
+                {A17_STROKE_PRESETS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={prefs.cursorStroke === s.id}
+                    onClick={() => onUpdatePrefs({ cursorStroke: s.id })}
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                      prefs.cursorStroke === s.id
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={prefs.showGhost}
+          onClick={() => onUpdatePrefs({ showGhost: !prefs.showGhost })}
+          className="flex w-full cursor-pointer items-center justify-between rounded-[8px] py-0.5 text-left transition-colors hover:text-slate-950"
+        >
+          <span className="font-medium text-slate-700">显示最佳幽灵光标</span>
+          <MdcCheckboxAvd
+            state={prefs.showGhost ? 'checked' : 'unchecked'}
+            size={20}
+            boxColor={theme.primary}
+            iconColor={theme.onPrimary}
+            outlineColor={theme.onSurfaceVariant}
+          />
+        </button>
+
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={prefs.showHitbox}
+          onClick={() => onUpdatePrefs({ showHitbox: !prefs.showHitbox })}
+          className="flex w-full cursor-pointer items-center justify-between rounded-[8px] py-0.5 text-left transition-colors hover:text-slate-950"
+        >
+          <span className="font-medium text-slate-700">显示碰撞盒辅助线</span>
+          <MdcCheckboxAvd
+            state={prefs.showHitbox ? 'checked' : 'unchecked'}
+            size={20}
+            boxColor={theme.primary}
+            iconColor={theme.onPrimary}
+            outlineColor={theme.onSurfaceVariant}
+          />
+        </button>
       </div>
 
       {/* Form quick guide */}
@@ -496,7 +552,14 @@ export function SettingsPopover({
           const meta = CURSOR_META[form];
           return (
             <div key={form} className="flex items-center gap-2.5 text-[12px]">
-              <CursorSvg form={form} size={18} theme={prefs.cursorTheme} className="shrink-0" />
+              <CursorSvg
+                form={form}
+                size={18}
+                theme={prefs.cursorTheme}
+                fillPreset={prefs.cursorFill}
+                strokePreset={prefs.cursorStroke}
+                className="shrink-0"
+              />
               <span className="shrink-0 font-semibold text-slate-800">{meta.name}</span>
               <span className="truncate text-[11px] text-slate-500">{meta.shortDesc}</span>
               <span className="ml-auto shrink-0 font-mono text-[10px] text-slate-400">

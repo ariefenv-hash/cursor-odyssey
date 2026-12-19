@@ -7,6 +7,7 @@ import {
   SettingsPopover,
   VictoryModal,
 } from './components/LevelModals';
+import { SceneLoadingOverlay } from './components/SceneLoadingOverlay';
 import { TitleOverlay } from './components/TitleOverlay';
 import { sound } from './game/audio';
 import { LEVELS, getLevel } from './game/levels';
@@ -54,6 +55,9 @@ export function App() {
 
   const [levelGridOpen, setLevelGridOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // 仅在「进入场景且需要初始化」时短暂置真，不在设置面板常驻
+  const [sceneLoading, setSceneLoading] = useState(false);
+  const initializedLevelsRef = useRef<Set<number>>(new Set());
   const [lastClear, setLastClear] = useState<LevelClearResult | null>(null);
 
   // Campaign session totals shown on final victory card
@@ -92,6 +96,12 @@ export function App() {
       timerTextRef.current.textContent = '0.0s';
     }
     setPhase('ARMING');
+    // 首次进入该关卡或字体资源尚未就绪时才需要初始化加载态
+    const needsInit =
+      !initializedLevelsRef.current.has(clamped) ||
+      (typeof document !== 'undefined' && !!document.fonts && document.fonts.status !== 'loaded');
+    initializedLevelsRef.current.add(clamped);
+    setSceneLoading(needsInit);
   }, []);
 
   const handleStartFromTitle = useCallback(() => {
@@ -164,6 +174,25 @@ export function App() {
     });
   }, []);
 
+  // 等字体资源 + 最短一拍 + 两帧绘制；受限网络下 1.2s 超时兜底，绝不阻塞进场
+  useEffect(() => {
+    if (!sceneLoading) return;
+    let alive = true;
+    const minBeat = new Promise<void>((r) => setTimeout(r, 420));
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    const cap = new Promise<void>((r) => setTimeout(r, 1200));
+    Promise.race([Promise.all([fontsReady, minBeat]).then(() => undefined), cap]).then(() => {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (alive) setSceneLoading(false);
+        })
+      );
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sceneLoading, runKey]);
+
   const handleToggleMute = useCallback(() => {
     handleUpdatePrefs({ muted: !save.prefs.muted });
   }, [handleUpdatePrefs, save.prefs.muted]);
@@ -202,6 +231,8 @@ export function App() {
         levels={LEVELS}
         activeForm={activeForm}
         cursorTheme={save.prefs.cursorTheme}
+        cursorFill={save.prefs.cursorFill}
+        cursorStroke={save.prefs.cursorStroke}
         inputMode={inputMode}
         deaths={deaths}
         muted={save.prefs.muted}
@@ -233,6 +264,8 @@ export function App() {
         phase={phase}
         inputMode={inputMode}
         cursorTheme={save.prefs.cursorTheme}
+        cursorFill={save.prefs.cursorFill}
+        cursorStroke={save.prefs.cursorStroke}
         sensitivity={save.prefs.sensitivity}
         showHitbox={save.prefs.showHitbox}
         showGhost={save.prefs.showGhost}
@@ -286,6 +319,8 @@ export function App() {
           />
         )}
       </GameStage>
+
+      <SceneLoadingOverlay active={sceneLoading} />
 
       {settingsOpen && (
         <SettingsPopover

@@ -24,17 +24,23 @@
 **版本防护**：`npm run check:dropin` 先跑 `scripts/verify-dropin-baseline.mjs` 逐文件校验 sha256，再跑随包自带的 `src/drop-in/verify.mjs`。这样可避免搬迁时误取老版本——本地沙盒里确实存在两个易混的旧版：`r45/bare-host3/src/drop-in`（44 文件但 6 处与当前版不同）、`r45/md1/drop-in`（23 文件早期 Material 版）。两者均不符合 baseline。
 
 **实装位置**：`src/components/LevelModals.tsx` 的 `SettingsPopover`：
-- 「触控板灵敏度」原生 `input[type=range]` 已由 `AospExpressiveSlider` 接管（**移除浏览器默认圆点手柄**）；
-- 「实验田组件 · 加载指示器」区用 `M3LoadingIndicator`（`contained` + 双色 `indicatorColors`，非默认蓝圆块）与另一根 `AospExpressiveSlider` 控制尺寸；
-- 主题令牌由 `buildM3Theme('#1a73e8', 'tonal_spot', false)` 生成。
+- 「触控板灵敏度」原生 `input[type=range]` 由 `AospExpressiveSlider` 接管（**移除浏览器默认圆点手柄**）；
+- 两个布尔开关由 `MdcCheckboxAvd` 承接；主题令牌由 `buildM3Theme('#1a73e8', 'tonal_spot', false)` 生成；
+- **加载形变指示器不在这里常驻示范**：`M3LoadingIndicator` 只在「进入场景且需要初始化」时由 `src/components/SceneLoadingOverlay.tsx` 短暂露出（等 `document.fonts.ready` + 最短一拍 + 两帧绘制，1.2s 超时兜底，`pointer-events-none`），随后自行消失；对应 `LoadingIndicator.java` 的 `show()/hide()` 语义。
 
 零新增 npm 依赖（drop-in 只需 react / react-dom + 宿主 Tailwind）。
 
-## 鼠标指针主题（第 2 轮）
+## 鼠标指针主题
 
-在原有 5 形态 CSS 光标套之外**加一套 Android 14+ 系统指针主题**：`CursorTheme = 'classic' | 'a14'`，存于 `UserPrefs.cursorTheme`（旧存档自动补默认 `classic`），在设置弹窗「鼠标样式」两个 chip 间切换，标题页 / 顶栏 / 图鉴 / 关卡舞台 / 关卡选择所有 `CursorSvg` 调用点同源生效，碰撞盒与玩法不变。
+在原有 5 形态 CSS 光标套之外**加一套 AOSP 17 官方矢量指针主题**：`CursorTheme = 'classic' | 'a14'`，存于 `UserPrefs.cursorTheme`（旧存档自动补默认 `classic`），在设置弹窗「鼠标样式」两个 chip 间切换；标题页 / 顶栏 / 图鉴 / 关卡舞台 / 关卡选择所有 `CursorSvg` 调用点同源生效，碰撞盒与玩法不变。
 
-`src/components/CursorSvgA14.tsx` 为简洁矢量近似（默认箭头按 24×24 位图**逐行右边界**反推：黑主体 bbox `(4,4)–(16,18)`、顶点 `(4.5,3.5)` 与 hotSpot 重合；关键是 `y=13→14` 右边界由 16 骤缩至 11 的**内凹折角**（经典箭头尾巴缺口，六边形轮廓，不是纯三角），白描边 1px。渲染实测 15 行右边界平均误差 `0.37px`，折角处 `16.3→10.4` 对真源 `16→11`），真源依据写在文件头：`aosp-mirror/platform_frameworks_base @ android-14.0.0_r1` 的 `values/styles.xml <style name="Pointer">` 整套指针主题、`drawable/pointer_arrow_icon.xml`（`hotSpotX=4.5dp / hotSpotY=3.5dp`，13.0.0_r1 为 `5dp/5dp`，热点迁移印证改版）、4 枚 `drawable-mdpi` 位图 sha256 与 24 帧 `pointer_wait_*.png` spinner；媒体旁证为 Android 14 Beta 3 新指针「更圆角、无尾」的报道。
+`src/components/CursorSvgA14.tsx` **直接逐值搬官方 pathData**，真源为 `platform/frameworks/base @ android-17.0.0_r2` 的 `core/res/res/drawable/`：
+- 6 枚静态形态 `pointer_{arrow,text,hand,grab,grabbing,nodrop}_vector.xml` 的双层复合 `<path>`（fill + stroke）原样复制，零居中描边内侵、零伪造灰影；箭头的内凹折角是官方路径自带的，不需要按位图反推；
+- `pointer_wait_vector.xml` 的 88 帧 × 16ms = 1408ms 弹性聚散 8 点环，按 `0/8/16/22/32/44/56/66/87` 九个关键帧做逆时针角度插值（`r=1.781`、`R=8.437`），遵循 `prefers-reduced-motion`；
+- `values/styles.xml` 的 `PointerIconVectorStyleFill*` 6 组填充色（墨黑 / 翠绿 / 朱红 / 莓粉 / 晴蓝 / 暮紫）与 `Stroke*` 3 组描边（白边 / 黑边 / 无边）做成设置里的色点与 chip；`pointer_nodrop` 保留 `#B22A25` 禁止圈；
+- 各形态 hotSpot 逐值登记于 `A17_HOTSPOTS`。
+
+> 第 2 轮曾用 `android-14.0.0_r1` 的 mdpi 位图做矢量近似、按逐行右边界反推折角；AOSP 17 已有官方矢量真源，故第 3 轮改为逐值移植，不再自造轮廓与灰影。
 
 ## 本地命令
 

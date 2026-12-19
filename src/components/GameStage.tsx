@@ -51,7 +51,9 @@ import {
 } from '../game/physics';
 import type {
   CardinalDir,
+  CursorFillPreset,
   CursorForm,
+  CursorStrokePreset,
   CursorTheme,
   DraggableDef,
   GamePhase,
@@ -82,6 +84,8 @@ interface GameStageProps {
   phase: GamePhase;
   inputMode: InputMode;
   cursorTheme: CursorTheme;
+  cursorFill: CursorFillPreset;
+  cursorStroke: CursorStrokePreset;
   sensitivity: number;
   showHitbox: boolean;
   showGhost: boolean;
@@ -125,6 +129,8 @@ export function GameStage({
   phase,
   inputMode,
   cursorTheme,
+  cursorFill,
+  cursorStroke,
   sensitivity,
   showHitbox,
   showGhost,
@@ -1660,7 +1666,13 @@ export function GameStage({
                       height: `${mz.h}px`,
                     }}
                   >
-                    <CursorSvg form={mz.form} size={mz.w < 72 ? 18 : 22} theme={cursorTheme} />
+                    <CursorSvg
+                      form={mz.form}
+                      size={mz.w < 72 ? 18 : 22}
+                      theme={cursorTheme}
+                      fillPreset={cursorFill}
+                      strokePreset={cursorStroke}
+                    />
                     {mz.w >= 72 && (
                       <span
                         className={`mt-1 whitespace-nowrap font-mono text-[10px] font-bold tracking-tight ${meta.zoneText}`}
@@ -2075,7 +2087,13 @@ export function GameStage({
                         <GripHorizontal className="h-3.5 w-3.5" />
                         <span className="text-[9px] font-bold">可拖拽</span>
                       </div>
-                      <CursorSvg form={d.morphForm} size={19} theme={cursorTheme} />
+                      <CursorSvg
+                        form={d.morphForm}
+                        size={19}
+                        theme={cursorTheme}
+                        fillPreset={cursorFill}
+                        strokePreset={cursorStroke}
+                      />
                       <span className={`font-mono text-[10px] font-bold ${meta.zoneText}`}>
                         {d.label}
                       </span>
@@ -2218,8 +2236,14 @@ export function GameStage({
                   form={activeForm}
                   grabbing={isGrabbing}
                   size={activeForm === 'text' ? 24 : 25}
-                  className="drop-shadow-[0_2px_3px_rgba(15,23,42,0.28)]"
+                  className={
+                    cursorTheme === 'a14'
+                      ? 'drop-shadow-[0_1px_1.5px_rgba(15,23,42,0.2)]'
+                      : 'drop-shadow-[0_2px_3px_rgba(15,23,42,0.28)]'
+                  }
                   theme={cursorTheme}
+                  fillPreset={cursorFill}
+                  strokePreset={cursorStroke}
                 />
               </div>
 

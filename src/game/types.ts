@@ -1,7 +1,13 @@
 export type CursorForm = 'default' | 'text' | 'pointer' | 'not-allowed' | 'wait';
 
-/** 鼠标指针皮肤：classic = 原 5 形态矢量套；a14 = Android 14+ 系统指针主题（见 CursorSvgA14.tsx 真源注释） */
+/** 鼠标指针皮肤：classic = 原 5 形态矢量套；a14 = AOSP 17 官方矢量指针主题（android-17.0.0_r2 真源） */
 export type CursorTheme = 'classic' | 'a14';
+
+/** AOSP 17 PointerIconVectorStyleFill* 预设配色 */
+export type CursorFillPreset = 'black' | 'green' | 'red' | 'pink' | 'blue' | 'purple';
+
+/** AOSP 17 PointerIconVectorStyleStroke* 预设描边 */
+export type CursorStrokePreset = 'white' | 'black' | 'none';
 
 export type InputMode = 'mouse' | 'touchpad';
 
@@ -187,6 +193,8 @@ export interface LevelRecord {
 export interface UserPrefs {
   muted: boolean;
   cursorTheme: CursorTheme;
+  cursorFill: CursorFillPreset;
+  cursorStroke: CursorStrokePreset;
   sensitivity: number;
   showHitbox: boolean;
   showGhost: boolean;

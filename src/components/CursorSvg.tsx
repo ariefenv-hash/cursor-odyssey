@@ -1,4 +1,9 @@
-import type { CursorForm, CursorTheme } from '../game/types';
+import type {
+  CursorFillPreset,
+  CursorForm,
+  CursorStrokePreset,
+  CursorTheme,
+} from '../game/types';
 import { CursorSvgA14 } from './CursorSvgA14';
 
 interface CursorSvgProps {
@@ -8,6 +13,10 @@ interface CursorSvgProps {
   className?: string;
   /** 鼠标主题；默认 classic（原有 5 形态矢量套） */
   theme?: CursorTheme;
+  /** AOSP 17 填充配色（仅在 theme='a14' 时生效） */
+  fillPreset?: CursorFillPreset;
+  /** AOSP 17 描边风格（仅在 theme='a14' 时生效） */
+  strokePreset?: CursorStrokePreset;
 }
 
 /**
@@ -20,9 +29,20 @@ export function CursorSvg({
   size = 24,
   className = '',
   theme = 'classic',
+  fillPreset = 'black',
+  strokePreset = 'white',
 }: CursorSvgProps) {
   if (theme === 'a14') {
-    return <CursorSvgA14 form={form} grabbing={grabbing} size={size} className={className} />;
+    return (
+      <CursorSvgA14
+        form={form}
+        grabbing={grabbing}
+        size={size}
+        className={className}
+        fillPreset={fillPreset}
+        strokePreset={strokePreset}
+      />
+    );
   }
   if (form === 'text') {
     return (
@@ -51,7 +71,6 @@ export function CursorSvg({
       </svg>
     );
   }
-
   if (form === 'pointer') {
     if (grabbing) {
       return (
@@ -112,7 +131,6 @@ export function CursorSvg({
       </svg>
     );
   }
-
   if (form === 'not-allowed') {
     return (
       <svg
@@ -144,7 +162,6 @@ export function CursorSvg({
       </svg>
     );
   }
-
   if (form === 'wait') {
     return (
       <svg
@@ -181,7 +198,6 @@ export function CursorSvg({
       </svg>
     );
   }
-
   // default arrow
   return (
     <svg
