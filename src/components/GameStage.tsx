@@ -158,6 +158,8 @@ export function GameStage({
   const hazardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const laserBeamRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const laserSparkRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const laserEmitterRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const laserEmitterLabelRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const draggableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const turretRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const gateRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -176,7 +178,6 @@ export function GameStage({
   const [checkedBoxes, setCheckedBoxes] = useState<Record<string, boolean>>({});
   const [consumedKeys, setConsumedKeys] = useState<Record<string, boolean>>({});
   const [tokenTaken, setTokenTaken] = useState(false);
-  const [laserOffMap, setLaserOffMap] = useState<Record<string, boolean>>({});
   const [grabBtnPressed, setGrabBtnPressed] = useState(false);
   const [padTouching, setPadTouching] = useState(false);
   const [cursorDeadVis, setCursorDeadVis] = useState(false);
@@ -382,7 +383,6 @@ export function GameStage({
       setCheckedBoxes({});
       setConsumedKeys({});
       setTokenTaken(false);
-      setLaserOffMap({});
       setActiveForm(startForm);
       setIsGrabbing(false);
       setGrabbedId(null);
@@ -500,6 +500,25 @@ export function GameStage({
       return solids;
     };
 
+    // Laser emitter hardware must mirror the beam state each frame: an emitter that
+    // stays red while its beam is off (blink window or linked source satisfied) reads
+    // as "laser cannot be turned off". Synced via DOM refs to avoid 60fps React renders.
+    const syncEmitterVisual = (id: string, state: 'on' | 'warn' | 'off') => {
+      const el = laserEmitterRefs.current[id];
+      const label = laserEmitterLabelRefs.current[id];
+      if (!el || !label) return;
+      const base = 'pointer-events-none absolute z-20 flex items-center justify-center rounded-[5px] border shadow-xs transition-colors ';
+      const cls = base + (state === 'on'
+        ? 'border-red-700 bg-slate-800 text-red-400'
+        : state === 'warn'
+          ? 'border-amber-500 bg-slate-800 text-amber-300'
+          : 'border-slate-300 bg-slate-200 text-slate-500');
+      if (el.className !== cls) el.className = cls;
+      if (el.dataset.state !== state) el.dataset.state = state;
+      const txt = state === 'on' ? 'LASER' : state === 'warn' ? 'WARN' : 'OFF';
+      if (label.textContent !== txt) label.textContent = txt;
+    };
+
     const updateAllLasers = (worldMs: number): Array<{ id: string; rect: Rect; active: boolean }> => {
       const sim = simRef.current;
       const results: Array<{ id: string; rect: Rect; active: boolean }> = [];
@@ -542,6 +561,7 @@ export function GameStage({
           }
         }
 
+        syncEmitterVisual(l.id, blinkState);
         results.push({ id: l.id, rect: geom.rect, active: blinkState === 'on' });
       }
       return results;
@@ -575,11 +595,6 @@ export function GameStage({
       }
       if (changed) {
         setCheckedBoxes(nextMap);
-        const offMap: Record<string, boolean> = {};
-        for (const l of level.lasers) {
-          if (l.linkedTo) offMap[l.id] = isSourceSatisfied(l.linkedTo);
-        }
-        setLaserOffMap(offMap);
       }
     };
 
@@ -1939,16 +1954,13 @@ export function GameStage({
               ))}
 
               {/* Laser Emitters */}
-              {level.lasers.map((l) => {
-                const isOff = Boolean(laserOffMap[l.id]);
-                return (
+              {level.lasers.map((l) => (
                   <div
                     key={l.id}
-                    className={`pointer-events-none absolute z-20 flex items-center justify-center rounded-[5px] border shadow-xs transition-colors ${
-                      isOff
-                        ? 'border-slate-300 bg-slate-200 text-slate-500'
-                        : 'border-red-700 bg-slate-800 text-red-400'
-                    }`}
+                    ref={(el) => {
+                      laserEmitterRefs.current[l.id] = el;
+                    }}
+                    className="pointer-events-none absolute z-20 flex items-center justify-center rounded-[5px] border shadow-xs transition-colors border-red-700 bg-slate-800 text-red-400"
                     style={{
                       left: `${l.x}px`,
                       top: `${l.y}px`,
@@ -1956,12 +1968,16 @@ export function GameStage({
                       height: `${l.h}px`,
                     }}
                   >
-                    <span className="font-mono text-[9px] font-bold">
-                      {isOff ? 'OFF' : 'LASER'}
+                    <span
+                      ref={(el) => {
+                        laserEmitterLabelRefs.current[l.id] = el;
+                      }}
+                      className="font-mono text-[9px] font-bold"
+                    >
+                      LASER
                     </span>
                   </div>
-                );
-              })}
+              ))}
 
               {/* Red Hazards (Static / Patrolling Cookie Banners & Popups) */}
               {level.hazards.map((h) => (

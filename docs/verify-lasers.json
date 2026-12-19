@@ -1,0 +1,111 @@
+{
+  "total": 21,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "L2 有 2 束激光与 2 个发射器",
+      "ok": true,
+      "detail": "2/2"
+    },
+    {
+      "name": "L2 静态激光恒 on / 发射器恒 LASER",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L2：发射器与光束逐帧一致",
+      "ok": true,
+      "detail": "pairs=8 mismatch=0 seen={\"on\":16,\"warn\":0,\"off\":0} "
+    },
+    {
+      "name": "L4 有 1 束激光且恒 on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L4：发射器与光束逐帧一致",
+      "ok": true,
+      "detail": "pairs=8 mismatch=0 seen={\"on\":8,\"warn\":0,\"off\":0} "
+    },
+    {
+      "name": "L6 有 3 束闪烁激光与 3 个发射器",
+      "ok": true,
+      "detail": "3/3"
+    },
+    {
+      "name": "L6 默认流速：发射器与光束逐帧一致",
+      "ok": true,
+      "detail": "pairs=45 mismatch=0 seen={\"on\":67,\"warn\":22,\"off\":46} "
+    },
+    {
+      "name": "L6 默认流速下确实出现熄灭窗口",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L6 已进入 wait 形态",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L6 wait 减速：发射器与光束逐帧一致",
+      "ok": true,
+      "detail": "pairs=50 mismatch=0 seen={\"on\":75,\"warn\":29,\"off\":46} "
+    },
+    {
+      "name": "L6 wait 减速下熄灭窗口仍存在且发射器同步",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "L7 有 2 束激光与 2 个发射器",
+      "ok": true,
+      "detail": "2/2"
+    },
+    {
+      "name": "压住 cb7 后 l7_top 光束熄灭",
+      "ok": true,
+      "detail": "[\"off\",\"off\"]"
+    },
+    {
+      "name": "压住 cb7 后 l7_top 发射器变 OFF 灰",
+      "ok": true,
+      "detail": "{\"text\":\"OFF\",\"red\":false,\"amber\":false,\"gray\":true}"
+    },
+    {
+      "name": "L7 压住复选框期间：发射器与光束逐帧一致",
+      "ok": true,
+      "detail": "pairs=12 mismatch=0 seen={\"on\":5,\"warn\":4,\"off\":15} "
+    },
+    {
+      "name": "松开抓取后 l7_top 保持 OFF（压住为持续状态）",
+      "ok": true,
+      "detail": "\"off\" {\"text\":\"OFF\",\"red\":false,\"amber\":false,\"gray\":true}"
+    },
+    {
+      "name": "拖离复选框后 l7_top 恢复 LASER（链路可逆）",
+      "ok": true,
+      "detail": "{\"text\":\"LASER\",\"red\":true,\"amber\":false,\"gray\":false}"
+    },
+    {
+      "name": "L7 末段闪烁激光：发射器与光束逐帧一致",
+      "ok": true,
+      "detail": "pairs=40 mismatch=0 seen={\"on\":58,\"warn\":8,\"off\":14} "
+    },
+    {
+      "name": "L7 l7_bot 存在熄灭窗口（非无法关闭）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "全量核查零 pageerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "全量核查零 HTTP≥400",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
