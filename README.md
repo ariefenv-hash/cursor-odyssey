@@ -34,7 +34,7 @@
 
 在原有 5 形态 CSS 光标套之外**加一套 Android 14+ 系统指针主题**：`CursorTheme = 'classic' | 'a14'`，存于 `UserPrefs.cursorTheme`（旧存档自动补默认 `classic`），在设置弹窗「鼠标样式」两个 chip 间切换，标题页 / 顶栏 / 图鉴 / 关卡舞台 / 关卡选择所有 `CursorSvg` 调用点同源生效，碰撞盒与玩法不变。
 
-`src/components/CursorSvgA14.tsx` 为简洁矢量近似（默认箭头按 24×24 位图逐行像素反推：黑主体 bbox `(4,4)–(16,18)`、顶点 `(4.5,3.5)` 与 hotSpot 重合、三边 r≈1.5 圆角、白描边 1px；渲染实测 `11.6×14.3` 对真源 `12×14`，宽高比偏差 5.4%），真源依据写在文件头：`aosp-mirror/platform_frameworks_base @ android-14.0.0_r1` 的 `values/styles.xml <style name="Pointer">` 整套指针主题、`drawable/pointer_arrow_icon.xml`（`hotSpotX=4.5dp / hotSpotY=3.5dp`，13.0.0_r1 为 `5dp/5dp`，热点迁移印证改版）、4 枚 `drawable-mdpi` 位图 sha256 与 24 帧 `pointer_wait_*.png` spinner；媒体旁证为 Android 14 Beta 3 新指针「更圆角、无尾」的报道。
+`src/components/CursorSvgA14.tsx` 为简洁矢量近似（默认箭头按 24×24 位图**逐行右边界**反推：黑主体 bbox `(4,4)–(16,18)`、顶点 `(4.5,3.5)` 与 hotSpot 重合；关键是 `y=13→14` 右边界由 16 骤缩至 11 的**内凹折角**（经典箭头尾巴缺口，六边形轮廓，不是纯三角），白描边 1px。渲染实测 15 行右边界平均误差 `0.37px`，折角处 `16.3→10.4` 对真源 `16→11`），真源依据写在文件头：`aosp-mirror/platform_frameworks_base @ android-14.0.0_r1` 的 `values/styles.xml <style name="Pointer">` 整套指针主题、`drawable/pointer_arrow_icon.xml`（`hotSpotX=4.5dp / hotSpotY=3.5dp`，13.0.0_r1 为 `5dp/5dp`，热点迁移印证改版）、4 枚 `drawable-mdpi` 位图 sha256 与 24 帧 `pointer_wait_*.png` spinner；媒体旁证为 Android 14 Beta 3 新指针「更圆角、无尾」的报道。
 
 ## 本地命令
 
