@@ -1,7 +1,17 @@
 {
-  "total": 21,
+  "total": 26,
   "failed": 0,
+  "transitions": {
+    "warn": 12,
+    "off": 13,
+    "on": 13
+  },
   "checks": [
+    {
+      "name": "构建版本锚点 = laser-visual-v2（排除旧缓存）",
+      "ok": true,
+      "detail": "meta=laser-visual-v2 data-build=laser-visual-v2"
+    },
     {
       "name": "L2 有 2 束激光与 2 个发射器",
       "ok": true,
@@ -35,7 +45,7 @@
     {
       "name": "L6 默认流速：发射器与光束逐帧一致",
       "ok": true,
-      "detail": "pairs=45 mismatch=0 seen={\"on\":67,\"warn\":22,\"off\":46} "
+      "detail": "pairs=45 mismatch=0 seen={\"on\":68,\"warn\":22,\"off\":45} "
     },
     {
       "name": "L6 默认流速下确实出现熄灭窗口",
@@ -50,10 +60,15 @@
     {
       "name": "L6 wait 减速：发射器与光束逐帧一致",
       "ok": true,
-      "detail": "pairs=50 mismatch=0 seen={\"on\":75,\"warn\":29,\"off\":46} "
+      "detail": "pairs=50 mismatch=0 seen={\"on\":74,\"warn\":30,\"off\":46} "
     },
     {
       "name": "L6 wait 减速下熄灭窗口仍存在且发射器同步",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "拍到稳定 WARN 画面",
       "ok": true,
       "detail": ""
     },
@@ -70,22 +85,22 @@
     {
       "name": "压住 cb7 后 l7_top 发射器变 OFF 灰",
       "ok": true,
-      "detail": "{\"text\":\"OFF\",\"red\":false,\"amber\":false,\"gray\":true}"
+      "detail": "{\"state\":\"off\",\"text\":\"OFF\",\"visibleCount\":1,\"border\":\"rgb(203, 213, 225)\",\"bg\":\"rgb(226, 232, 240)\",\"opacity\":\"0.6\"}"
     },
     {
       "name": "L7 压住复选框期间：发射器与光束逐帧一致",
       "ok": true,
-      "detail": "pairs=12 mismatch=0 seen={\"on\":5,\"warn\":4,\"off\":15} "
+      "detail": "pairs=12 mismatch=0 seen={\"on\":5,\"warn\":3,\"off\":16} "
     },
     {
       "name": "松开抓取后 l7_top 保持 OFF（压住为持续状态）",
       "ok": true,
-      "detail": "\"off\" {\"text\":\"OFF\",\"red\":false,\"amber\":false,\"gray\":true}"
+      "detail": "\"off\" {\"state\":\"off\",\"text\":\"OFF\",\"visibleCount\":1,\"border\":\"rgb(203, 213, 225)\",\"bg\":\"rgb(226, 232, 240)\",\"opacity\":\"0.6\"}"
     },
     {
       "name": "拖离复选框后 l7_top 恢复 LASER（链路可逆）",
       "ok": true,
-      "detail": "{\"text\":\"LASER\",\"red\":true,\"amber\":false,\"gray\":false}"
+      "detail": "{\"state\":\"on\",\"text\":\"LASER\",\"visibleCount\":1,\"border\":\"rgb(185, 28, 28)\",\"bg\":\"rgb(30, 41, 59)\",\"opacity\":\"1\"}"
     },
     {
       "name": "L7 末段闪烁激光：发射器与光束逐帧一致",
@@ -96,6 +111,21 @@
       "name": "L7 l7_bot 存在熄灭窗口（非无法关闭）",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "确实观察到 WARN 文字转换（非仅音效）",
+      "ok": true,
+      "detail": "WARN transitions=12"
+    },
+    {
+      "name": "确实观察到 OFF 文字转换（非仅音效）",
+      "ok": true,
+      "detail": "OFF transitions=13"
+    },
+    {
+      "name": "确实观察到 LASER 恢复转换",
+      "ok": true,
+      "detail": "LASER transitions=13"
     },
     {
       "name": "全量核查零 pageerror",

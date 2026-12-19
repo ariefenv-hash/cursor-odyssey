@@ -159,7 +159,6 @@ export function GameStage({
   const laserBeamRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const laserSparkRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const laserEmitterRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const laserEmitterLabelRefs = useRef<Record<string, HTMLSpanElement | null>>({});
   const draggableRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const turretRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const gateRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -182,6 +181,7 @@ export function GameStage({
   const [padTouching, setPadTouching] = useState(false);
   const [cursorDeadVis, setCursorDeadVis] = useState(false);
   const [hasGrabCandidate, setHasGrabCandidate] = useState(false);
+  type LaserVisualState = 'on' | 'warn' | 'off';
 
   // Props synced into refs for 60fps simulation loop
   const phaseRef = useRef(phase);
@@ -500,23 +500,19 @@ export function GameStage({
       return solids;
     };
 
-    // Laser emitter hardware must mirror the beam state each frame: an emitter that
-    // stays red while its beam is off (blink window or linked source satisfied) reads
-    // as "laser cannot be turned off". Synced via DOM refs to avoid 60fps React renders.
-    const syncEmitterVisual = (id: string, state: 'on' | 'warn' | 'off') => {
-      const el = laserEmitterRefs.current[id];
-      const label = laserEmitterLabelRefs.current[id];
-      if (!el || !label) return;
-      const base = 'pointer-events-none absolute z-20 flex items-center justify-center rounded-[5px] border shadow-xs transition-colors ';
-      const cls = base + (state === 'on'
-        ? 'border-red-700 bg-slate-800 text-red-400'
-        : state === 'warn'
-          ? 'border-amber-500 bg-slate-800 text-amber-300'
-          : 'border-slate-300 bg-slate-200 text-slate-500');
-      if (el.className !== cls) el.className = cls;
-      if (el.dataset.state !== state) el.dataset.state = state;
-      const txt = state === 'on' ? 'LASER' : state === 'warn' ? 'WARN' : 'OFF';
-      if (label.textContent !== txt) label.textContent = txt;
+    /**
+     * 发射器视觉只有一个写入点：每帧把 data-state 同步成 blinkState。
+     * 配色与 LASER/WARN/OFF 文字全部由 index.css 的 [data-state] 规则决定，
+     * React 不参与（JSX 静态），因此不存在 setState 异步的一帧延迟，也不存在
+     * 「className 已变、文字未变」之类的交错；与 beam/spark 严格同帧。
+     */
+    const syncEmitterVisual = (id: string, state: LaserVisualState) => {
+      let el = laserEmitterRefs.current[id];
+      if (!el) {
+        el = playfieldRef.current?.querySelector(`[data-emitter="${id}"]`) as HTMLDivElement | null;
+        if (el) laserEmitterRefs.current[id] = el;
+      }
+      if (el && el.dataset.state !== state) el.dataset.state = state;
     };
 
     const updateAllLasers = (worldMs: number): Array<{ id: string; rect: Rect; active: boolean }> => {
@@ -1601,6 +1597,7 @@ export function GameStage({
             {/* Logical 840 × 520 Playfield */}
             <div
               ref={playfieldRef}
+              data-build="laser-visual-v2"
               className={`stage-grid relative overflow-hidden transition-colors duration-200 ${
                 hideNativeCursor ? 'cursor-none' : ''
               } ${isSlowMo ? 'bg-teal-50/35' : ''}`}
@@ -1955,28 +1952,25 @@ export function GameStage({
 
               {/* Laser Emitters */}
               {level.lasers.map((l) => (
-                  <div
-                    key={l.id}
-                    ref={(el) => {
-                      laserEmitterRefs.current[l.id] = el;
-                    }}
-                    className="pointer-events-none absolute z-20 flex items-center justify-center rounded-[5px] border shadow-xs transition-colors border-red-700 bg-slate-800 text-red-400"
-                    style={{
-                      left: `${l.x}px`,
-                      top: `${l.y}px`,
-                      width: `${l.w}px`,
-                      height: `${l.h}px`,
-                    }}
-                  >
-                    <span
-                      ref={(el) => {
-                        laserEmitterLabelRefs.current[l.id] = el;
-                      }}
-                      className="font-mono text-[9px] font-bold"
-                    >
-                      LASER
-                    </span>
-                  </div>
+                <div
+                  key={l.id}
+                  ref={(el) => {
+                    laserEmitterRefs.current[l.id] = el;
+                  }}
+                  data-emitter={l.id}
+                  data-state="on"
+                  className="laser-emitter pointer-events-none absolute z-20 flex items-center justify-center rounded-[5px] border shadow-xs"
+                  style={{
+                    left: `${l.x}px`,
+                    top: `${l.y}px`,
+                    width: `${l.w}px`,
+                    height: `${l.h}px`,
+                  }}
+                >
+                  <span className="em-label em-on font-mono text-[9px] font-bold">LASER</span>
+                  <span className="em-label em-warn font-mono text-[9px] font-bold">WARN</span>
+                  <span className="em-label em-off font-mono text-[9px] font-bold">OFF</span>
+                </div>
               ))}
 
               {/* Red Hazards (Static / Patrolling Cookie Banners & Popups) */}

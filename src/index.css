@@ -176,3 +176,15 @@
     animation: none;
   }
 }
+
+/* 激光发射器：唯一写入点是 GameStage 每帧设置的 data-state，
+   配色/文字由 CSS 同步切换，避免 React 渲染与 DOM 写入交错。
+   色值取自项目现用的 Tailwind slate/red/amber 调色板；不加颜色过渡，
+   保证开关与光束同帧瞬切（transition-colors 会让状态滞后约 150ms 而不易察觉）。 */
+.laser-emitter[data-state="on"]   { border-color:#b91c1c; background:#1e293b; color:#f87171; opacity:1; }
+.laser-emitter[data-state="warn"] { border-color:#f59e0b; background:#1e293b; color:#fcd34d; opacity:1; }
+.laser-emitter[data-state="off"]  { border-color:#cbd5e1; background:#e2e8f0; color:#64748b; opacity:.6; }
+.laser-emitter .em-label { display:none; }
+.laser-emitter[data-state="on"]   .em-on,
+.laser-emitter[data-state="warn"] .em-warn,
+.laser-emitter[data-state="off"]  .em-off { display:inline; }
