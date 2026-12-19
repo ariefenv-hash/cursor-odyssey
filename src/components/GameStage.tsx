@@ -52,6 +52,7 @@ import {
 import type {
   CardinalDir,
   CursorForm,
+  CursorTheme,
   DraggableDef,
   GamePhase,
   GhostSample,
@@ -80,6 +81,7 @@ interface GameStageProps {
   runKey: number;
   phase: GamePhase;
   inputMode: InputMode;
+  cursorTheme: CursorTheme;
   sensitivity: number;
   showHitbox: boolean;
   showGhost: boolean;
@@ -122,6 +124,7 @@ export function GameStage({
   runKey,
   phase,
   inputMode,
+  cursorTheme,
   sensitivity,
   showHitbox,
   showGhost,
@@ -1657,7 +1660,7 @@ export function GameStage({
                       height: `${mz.h}px`,
                     }}
                   >
-                    <CursorSvg form={mz.form} size={mz.w < 72 ? 18 : 22} />
+                    <CursorSvg form={mz.form} size={mz.w < 72 ? 18 : 22} theme={cursorTheme} />
                     {mz.w >= 72 && (
                       <span
                         className={`mt-1 whitespace-nowrap font-mono text-[10px] font-bold tracking-tight ${meta.zoneText}`}
@@ -2072,7 +2075,7 @@ export function GameStage({
                         <GripHorizontal className="h-3.5 w-3.5" />
                         <span className="text-[9px] font-bold">可拖拽</span>
                       </div>
-                      <CursorSvg form={d.morphForm} size={19} />
+                      <CursorSvg form={d.morphForm} size={19} theme={cursorTheme} />
                       <span className={`font-mono text-[10px] font-bold ${meta.zoneText}`}>
                         {d.label}
                       </span>
@@ -2216,6 +2219,7 @@ export function GameStage({
                   grabbing={isGrabbing}
                   size={activeForm === 'text' ? 24 : 25}
                   className="drop-shadow-[0_2px_3px_rgba(15,23,42,0.28)]"
+                  theme={cursorTheme}
                 />
               </div>
 

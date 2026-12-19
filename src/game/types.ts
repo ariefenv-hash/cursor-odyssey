@@ -1,5 +1,8 @@
 export type CursorForm = 'default' | 'text' | 'pointer' | 'not-allowed' | 'wait';
 
+/** 鼠标指针皮肤：classic = 原 5 形态矢量套；a14 = Android 14+ 系统指针主题（见 CursorSvgA14.tsx 真源注释） */
+export type CursorTheme = 'classic' | 'a14';
+
 export type InputMode = 'mouse' | 'touchpad';
 
 export type GamePhase =
@@ -183,6 +186,7 @@ export interface LevelRecord {
 
 export interface UserPrefs {
   muted: boolean;
+  cursorTheme: CursorTheme;
   sensitivity: number;
   showHitbox: boolean;
   showGhost: boolean;

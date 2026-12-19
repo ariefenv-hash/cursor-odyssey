@@ -1,10 +1,13 @@
-import type { CursorForm } from '../game/types';
+import type { CursorForm, CursorTheme } from '../game/types';
+import { CursorSvgA14 } from './CursorSvgA14';
 
 interface CursorSvgProps {
   form: CursorForm;
   grabbing?: boolean;
   size?: number;
   className?: string;
+  /** 鼠标主题；默认 classic（原有 5 形态矢量套） */
+  theme?: CursorTheme;
 }
 
 /**
@@ -16,7 +19,11 @@ export function CursorSvg({
   grabbing = false,
   size = 24,
   className = '',
+  theme = 'classic',
 }: CursorSvgProps) {
+  if (theme === 'a14') {
+    return <CursorSvgA14 form={form} grabbing={grabbing} size={size} className={className} />;
+  }
   if (form === 'text') {
     return (
       <svg

@@ -23,7 +23,18 @@
 
 **版本防护**：`npm run check:dropin` 先跑 `scripts/verify-dropin-baseline.mjs` 逐文件校验 sha256，再跑随包自带的 `src/drop-in/verify.mjs`。这样可避免搬迁时误取老版本——本地沙盒里确实存在两个易混的旧版：`r45/bare-host3/src/drop-in`（44 文件但 6 处与当前版不同）、`r45/md1/drop-in`（23 文件早期 Material 版）。两者均不符合 baseline。
 
-**实装位置**：`src/components/LevelModals.tsx` 的 `SettingsPopover` 内接入 `M3LoadingIndicator` + `AospExpressiveSlider`，主题令牌由 `buildM3Theme('#1a73e8', 'tonal_spot', false)` 生成，可拖动滑块实时改变指示器尺寸。零新增 npm 依赖（drop-in 只需 react / react-dom + 宿主 Tailwind）。
+**实装位置**：`src/components/LevelModals.tsx` 的 `SettingsPopover`：
+- 「触控板灵敏度」原生 `input[type=range]` 已由 `AospExpressiveSlider` 接管（**移除浏览器默认圆点手柄**）；
+- 「实验田组件 · 加载指示器」区用 `M3LoadingIndicator`（`contained` + 双色 `indicatorColors`，非默认蓝圆块）与另一根 `AospExpressiveSlider` 控制尺寸；
+- 主题令牌由 `buildM3Theme('#1a73e8', 'tonal_spot', false)` 生成。
+
+零新增 npm 依赖（drop-in 只需 react / react-dom + 宿主 Tailwind）。
+
+## 鼠标指针主题（第 2 轮）
+
+在原有 5 形态 CSS 光标套之外**加一套 Android 14+ 系统指针主题**：`CursorTheme = 'classic' | 'a14'`，存于 `UserPrefs.cursorTheme`（旧存档自动补默认 `classic`），在设置弹窗「鼠标样式」两个 chip 间切换，标题页 / 顶栏 / 图鉴 / 关卡舞台 / 关卡选择所有 `CursorSvg` 调用点同源生效，碰撞盒与玩法不变。
+
+`src/components/CursorSvgA14.tsx` 为简洁矢量近似，真源依据写在文件头：`aosp-mirror/platform_frameworks_base @ android-14.0.0_r1` 的 `values/styles.xml <style name="Pointer">` 整套指针主题、`drawable/pointer_arrow_icon.xml`（`hotSpotX=4.5dp / hotSpotY=3.5dp`，13.0.0_r1 为 `5dp/5dp`，热点迁移印证改版）、4 枚 `drawable-mdpi` 位图 sha256 与 24 帧 `pointer_wait_*.png` spinner；媒体旁证为 Android 14 Beta 3 新指针「更圆角、无尾」的报道。
 
 ## 本地命令
 

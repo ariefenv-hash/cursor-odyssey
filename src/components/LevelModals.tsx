@@ -4,7 +4,7 @@ import { ArrowRight, Check, RotateCcw, Star, Trophy, X } from 'lucide-react';
 import { M3LoadingIndicator, AospExpressiveSlider, buildM3Theme } from '../drop-in';
 import { CURSOR_META, FORM_ORDER } from '../game/constants';
 import { formatTime } from '../game/storage';
-import type { LevelClearResult, LevelDef, SaveData, UserPrefs } from '../game/types';
+import type { CursorTheme, LevelClearResult, LevelDef, SaveData, UserPrefs } from '../game/types';
 import { CursorSvg } from './CursorSvg';
 
 interface StarRowProps {
@@ -351,7 +351,7 @@ export function LevelSelectModal({
                 <div className="mt-2.5 flex w-full items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     {lv.featuredForms.map((f) => (
-                      <CursorSvg key={f} form={f} size={16} />
+                      <CursorSvg key={f} form={f} size={16} theme={save.prefs.cursorTheme} />
                     ))}
                   </div>
                   <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500 tabular-nums">
@@ -400,27 +400,44 @@ export function SettingsPopover({
         </button>
       </div>
 
-      {/* Controls */}
+      {/* Controls —— 实验田组件接管：原生 range 的默认圆点手柄已移除 */}
       <div className="mt-3 space-y-3 border-b border-slate-200/80 pb-3.5 text-[12px]">
-        <div>
-          <div className="flex items-center justify-between">
-            <label htmlFor="pad-sens" className="font-medium text-slate-700">
-              触控板灵敏度
-            </label>
-            <span className="font-mono font-semibold text-slate-900 tabular-nums">
-              {prefs.sensitivity.toFixed(2)}×
-            </span>
+        <AospExpressiveSlider
+          label="触控板灵敏度"
+          value={prefs.sensitivity}
+          min={0.85}
+          max={1.85}
+          step={0.05}
+          size="xs"
+          compact
+          unit="×"
+          formatValue={(v) => `${v.toFixed(2)}×`}
+          accentHex="#1a73e8"
+          theme={theme}
+          onChange={(v) => onUpdatePrefs({ sensitivity: v })}
+        />
+
+        {/* 鼠标指针主题：原有 5 形态矢量套 + Android 14+ 系统指针主题 */}
+        <div className="flex items-center justify-between">
+          <span className="font-medium text-slate-700">鼠标样式</span>
+          <div className="flex items-center gap-1" role="group" aria-label="鼠标指针主题">
+            {(['classic', 'a14'] as CursorTheme[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={prefs.cursorTheme === id}
+                title={id === 'classic' ? '原有五形态矢量光标' : 'Android 14+ 系统指针主题（圆角无尾箭头 / 白边黑身 / 灰柔光）'}
+                onClick={() => onUpdatePrefs({ cursorTheme: id })}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  prefs.cursorTheme === id
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {id === 'classic' ? '经典' : 'A14+'}
+              </button>
+            ))}
           </div>
-          <input
-            id="pad-sens"
-            type="range"
-            min={0.85}
-            max={1.85}
-            step={0.05}
-            value={prefs.sensitivity}
-            onChange={(e) => onUpdatePrefs({ sensitivity: Number(e.target.value) })}
-            className="mt-1.5 w-full accent-slate-900"
-          />
         </div>
 
         <label className="flex cursor-pointer items-center justify-between">
@@ -448,10 +465,16 @@ export function SettingsPopover({
       <div className="mt-3 border-t border-slate-200/80 pt-3">
         <div className="mb-2 text-[11px] font-semibold text-slate-500">实验田组件 · 加载指示器</div>
         <div className="flex items-center gap-3">
-          <M3LoadingIndicator theme={theme} indicatorSize={indicatorSize} containerSize={48} />
+          <M3LoadingIndicator
+            theme={theme}
+            indicatorSize={indicatorSize}
+            containerSize={48}
+            contained
+            indicatorColors={[theme.primary, theme.tertiary]}
+          />
           <div className="min-w-0 flex-1">
             <AospExpressiveSlider
-              label="indicatorSize"
+              label="指示器尺寸"
               value={indicatorSize}
               min={16}
               max={48}
@@ -473,7 +496,7 @@ export function SettingsPopover({
           const meta = CURSOR_META[form];
           return (
             <div key={form} className="flex items-center gap-2.5 text-[12px]">
-              <CursorSvg form={form} size={18} className="shrink-0" />
+              <CursorSvg form={form} size={18} theme={prefs.cursorTheme} className="shrink-0" />
               <span className="shrink-0 font-semibold text-slate-800">{meta.name}</span>
               <span className="truncate text-[11px] text-slate-500">{meta.shortDesc}</span>
               <span className="ml-auto shrink-0 font-mono text-[10px] text-slate-400">

@@ -5,6 +5,7 @@ const STORAGE_KEY = 'cursor-odyssey-save-v1';
 
 const DEFAULT_PREFS: UserPrefs = {
   muted: false,
+  cursorTheme: 'classic',
   sensitivity: DEFAULT_SENSITIVITY,
   showHitbox: false,
   showGhost: true,

@@ -201,6 +201,7 @@ export function App() {
         level={level}
         levels={LEVELS}
         activeForm={activeForm}
+        cursorTheme={save.prefs.cursorTheme}
         inputMode={inputMode}
         deaths={deaths}
         muted={save.prefs.muted}
@@ -231,6 +232,7 @@ export function App() {
         runKey={runKey}
         phase={phase}
         inputMode={inputMode}
+        cursorTheme={save.prefs.cursorTheme}
         sensitivity={save.prefs.sensitivity}
         showHitbox={save.prefs.showHitbox}
         showGhost={save.prefs.showGhost}

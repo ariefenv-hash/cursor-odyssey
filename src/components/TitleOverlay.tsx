@@ -59,7 +59,7 @@ export function TitleOverlay({
             return (
               <div key={form} className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-slate-100">
-                  <CursorSvg form={form} size={22} />
+                  <CursorSvg form={form} size={22} theme={save.prefs.cursorTheme} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-baseline gap-2">
